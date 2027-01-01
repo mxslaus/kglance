@@ -1,4 +1,7 @@
 use iced::Event;
+use std::time::{Duration, Instant};
+use iced::advanced::text::{self, Text};
+use iced::{Background, Border, Color, Font, Pixels};
 use iced::advanced::image;
 use iced::advanced::layout;
 use iced::advanced::mouse;
@@ -21,6 +24,9 @@ enum DragMode {
 #[derive(Debug, Clone, Copy, Default)]
 struct CanvasState {
     drag_mode: DragMode,
+    last_zoom: Option<f32>,
+    last_image_id: Option<iced::advanced::image::Id>,
+    zoom_visible_until: Option<Instant>,
     previous_click: Option<iced::advanced::mouse::Click>,
 }
 
@@ -75,7 +81,9 @@ impl<'a, Message> ImageCanvas<'a, Message> {
 
 impl<Message, Theme, Renderer> Widget<Message, Theme, Renderer> for ImageCanvas<'_, Message>
 where
-    Renderer: renderer::Renderer + image::Renderer<Handle = image::Handle>,
+    Renderer: renderer::Renderer
+        + image::Renderer<Handle = image::Handle>
+        + text::Renderer<Font = Font>,
 {
     fn tag(&self) -> widget::tree::Tag {
         widget::tree::Tag::of::<CanvasState>()
@@ -111,6 +119,37 @@ where
     ) {
         let state = tree.state.downcast_mut::<CanvasState>();
         let bounds = layout.bounds();
+
+        // Track zoom changes without a permanent timer.
+        let image_id = self.image.display_handle.as_ref()
+            .or(self.image.handle.as_ref())
+            .or(self.image.preview_handle.as_ref())
+            .map(|handle| handle.id());
+
+        if state.last_image_id != image_id {
+            state.last_image_id = image_id;
+            state.last_zoom = Some(self.camera.zoom);
+            state.zoom_visible_until = None;
+        } else {
+            if let Some(previous) = state.last_zoom {
+                if (previous - self.camera.zoom).abs() > 0.0001 {
+                    state.zoom_visible_until =
+                        Some(Instant::now() + Duration::from_millis(1500));
+                    shell.request_redraw();
+                }
+            }
+            state.last_zoom = Some(self.camera.zoom);
+        }
+
+        if let Some(deadline) = state.zoom_visible_until {
+            if Instant::now() < deadline {
+                shell.request_redraw_at(
+                    iced::window::RedrawRequest::At(deadline)
+                );
+            } else {
+                state.zoom_visible_until = None;
+            }
+        }
 
         match event {
             Event::Mouse(mouse::Event::WheelScrolled { delta }) => {
@@ -193,7 +232,7 @@ where
 
     fn draw(
         &self,
-        _tree: &Tree,
+        tree: &Tree,
         renderer: &mut Renderer,
         _theme: &Theme,
         _style: &renderer::Style,
@@ -202,7 +241,14 @@ where
         _viewport: &Rectangle,
     ) {
         use crate::features::image::renderer::{CanvasRenderer, ImageRenderer};
-        CanvasRenderer.draw(renderer, self.camera, self.image, layout.bounds());
+        let bounds = layout.bounds();
+        CanvasRenderer.draw(renderer, self.camera, self.image, bounds);
+
+        let state = tree.state.downcast_ref::<CanvasState>();
+
+        if state.zoom_visible_until.is_some_and(|t| Instant::now() < t) {
+            self.draw_zoom_indicator(renderer, bounds);
+        }
     }
 
     fn mouse_interaction(
@@ -226,12 +272,109 @@ where
     }
 }
 
+impl<Message> ImageCanvas<'_, Message> {
+    fn draw_zoom_indicator<Renderer>(
+        &self,
+        renderer: &mut Renderer,
+        bounds: Rectangle,
+    )
+    where
+        Renderer: renderer::Renderer + text::Renderer<Font = Font>,
+    {
+        let w = self.image.display_width as f32;
+        let h = self.image.display_height as f32;
+
+        if w <= 0.0 || h <= 0.0 {
+            return;
+        }
+
+        let (visual_w, visual_h) =
+            if self.camera.rotation.is_perpendicular() {
+                (h, w)
+            } else {
+                (w, h)
+            };
+
+        let fit_scale = (bounds.width / visual_w)
+            .min(bounds.height / visual_h);
+
+        let effective_zoom =
+            if (self.camera.zoom - 1.0).abs() < f32::EPSILON
+                && self.camera.offset_x == 0.0
+                && self.camera.offset_y == 0.0
+            {
+                fit_scale
+            } else {
+                self.camera.zoom
+            };
+
+        // Prefer original image dimensions over cached texture dimensions.
+        let original_width = self.image.exif_parsed_lines.iter()
+            .find(|(key, _)| key == "Dimensions")
+            .and_then(|(_, value)| value.split_once('×'))
+            .and_then(|(width, _)| width.trim().parse::<f32>().ok())
+            .filter(|width| *width > 0.0)
+            .unwrap_or(w);
+
+        let percent = effective_zoom * w / original_width * 100.0;
+        let label = format!("{:.0}%", percent);
+
+        let width = (label.len() as f32 * 10.0 + 28.0).max(76.0);
+        let height = 34.0;
+
+        if bounds.width < width + 16.0 || bounds.height < height + 24.0 {
+            return;
+        }
+
+        let pill = Rectangle::new(
+            Point::new(
+                bounds.x + (bounds.width - width) / 2.0,
+                bounds.y + bounds.height - height - 18.0,
+            ),
+            Size::new(width, height),
+        );
+
+        renderer.fill_quad(
+            renderer::Quad {
+                bounds: pill,
+                border: Border {
+                    color: Color::from_rgba(1.0, 1.0, 1.0, 0.14),
+                    width: 1.0,
+                    radius: 12.0.into(),
+                },
+                shadow: Default::default(),
+                snap: false,
+            },
+            Background::Color(Color::from_rgba(0.08, 0.08, 0.08, 0.86)),
+        );
+
+        renderer.fill_text(
+            Text {
+                content: label,
+                bounds: Size::new(width, height),
+                size: Pixels(16.0),
+                line_height: iced::widget::text::LineHeight::Relative(1.2),
+                font: Font::default(),
+                align_x: iced::alignment::Horizontal::Center.into(),
+                align_y: iced::alignment::Vertical::Center,
+                shaping: iced::widget::text::Shaping::Advanced,
+                wrapping: iced::widget::text::Wrapping::Word,
+            },
+            Point::new(pill.x + width / 2.0, pill.y + height / 2.0),
+            Color::WHITE,
+            bounds,
+        );
+    }
+}
+
 impl<'a, Message, Theme, Renderer> From<ImageCanvas<'a, Message>>
     for Element<'a, Message, Theme, Renderer>
 where
     Message: 'a,
     Theme: 'a,
-    Renderer: renderer::Renderer + image::Renderer<Handle = image::Handle> + 'a,
+    Renderer: renderer::Renderer
+        + image::Renderer<Handle = image::Handle>
+        + text::Renderer<Font = Font> + 'a,
 {
     fn from(canvas: ImageCanvas<'a, Message>) -> Self {
         Element::new(canvas)
