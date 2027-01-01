@@ -38,6 +38,7 @@ fn test_app_config_default() {
 fn test_config_serialization_round_trip() {
     let config = AppConfig {
         ui: UiConfig {
+            quicklook: Default::default(),
             theme: Some("Light".into()),
             font_size: 16.0,
             font_family: Some("Noto Sans".into()),
