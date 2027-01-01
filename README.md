@@ -111,8 +111,7 @@ It is not built into the Kglance preview engine.
 
 ### Arch Linux / FurrOS
 
-Download the package from the Releases page
-once the first public release is available:
+Download the package from the Releases page:
 
 https://github.com/mxslaus/kglance/releases
 

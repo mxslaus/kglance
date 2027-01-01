@@ -102,8 +102,7 @@ Kglance QuickLook Edition — неофіційний форк Kglance,
 
 ### Arch Linux / FurrOS
 
-Завантажте інсталяційний пакет зі сторінки Releases
-після публікації першого релізу:
+Завантажте інсталяційний пакет зі сторінки Releases:
 
 https://github.com/mxslaus/kglance/releases
 
