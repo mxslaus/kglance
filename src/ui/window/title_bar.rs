@@ -21,6 +21,11 @@ const ICON_MINIMIZE_SVG: &[u8] = br#"<svg xmlns="http://www.w3.org/2000/svg" wid
 const ICON_MAXIMIZE_SVG: &[u8] = br#"<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 12 12" fill="none"><rect x="2.2" y="2.2" width="7.6" height="7.6" rx="1.1" stroke="currentColor" stroke-width="1.1"/></svg>"#;
 const ICON_CLOSE_SVG: &[u8] = br#"<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 12 12" fill="none"><path d="M2.6 2.6l6.8 6.8M9.4 2.6l-6.8 6.8" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg>"#;
 
+const ICON_INFO_SVG: &[u8] = br#"<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.15"/><path d="M8 7v4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><circle cx="8" cy="4.8" r=".7" fill="currentColor"/></svg>"#;
+
+static HANDLE_INFO: LazyLock<svg::Handle> =
+    LazyLock::new(|| svg::Handle::from_memory(ICON_INFO_SVG));
+
 static HANDLE_EXTERNAL: LazyLock<svg::Handle> =
     LazyLock::new(|| svg::Handle::from_memory(ICON_EXTERNAL_SVG));
 static HANDLE_SETTINGS: LazyLock<svg::Handle> =
@@ -44,7 +49,7 @@ enum TitleBarButtonKind {
     Close,
 }
 
-pub(super) fn title_bar<'a>(state: &'a KglanceState, mode: TitleBarMode) -> Element<'a, Message> {
+pub(super) fn title_bar<'a>(state: &'a KglanceState, mode: TitleBarMode, is_image: bool) -> Element<'a, Message> {
     let is_compact = matches!(mode, TitleBarMode::Compact);
     let modern = palette_for(state.app_theme);
     let main_font = crate::ui::theme::font::get_main_font(state.config.ui.font_family.as_deref());
@@ -66,7 +71,7 @@ pub(super) fn title_bar<'a>(state: &'a KglanceState, mode: TitleBarMode) -> Elem
     let meta_text = if is_compact {
         String::new()
     } else {
-        format_title_meta(state)
+        format_title_meta(state, is_image)
     };
     let meta: Element<'a, Message> = if meta_text.is_empty() {
         Space::new().width(0).into()
@@ -142,8 +147,18 @@ pub(super) fn title_bar<'a>(state: &'a KglanceState, mode: TitleBarMode) -> Elem
         TitleBarButtonKind::Close,
     );
 
-    let mut action_btns: Vec<Element<'a, Message>> = Vec::with_capacity(2);
+    let mut action_btns: Vec<Element<'a, Message>> = Vec::with_capacity(3);
     if !is_compact {
+        if is_image && !state.image.exif_content.is_empty() {
+            action_btns.push(icon_button(
+                &HANDLE_INFO,
+                "Image info (I)",
+                main_font,
+                crate::app::messages::ImageMsg::ToggleInfo.into(),
+                modern,
+                TitleBarButtonKind::Action,
+            ));
+        }
         action_btns.push(open_btn);
     }
     action_btns.push(settings_btn);
@@ -280,8 +295,58 @@ fn file_has_any_extension(state: &KglanceState, extensions: &[&str]) -> bool {
     })
 }
 
-fn format_title_meta(state: &KglanceState) -> String {
-    let mut parts: Vec<String> = Vec::with_capacity(2);
+fn image_aspect_ratio(width: u32, height: u32) -> String {
+    let (mut a, mut b) = (width, height);
+    while b != 0 {
+        (a, b) = (b, a % b);
+    }
+    if a == 0 || width == 0 || height == 0 {
+        return String::new();
+    }
+    let w = width / a;
+    let h = height / a;
+    if w <= 100 && h <= 100 {
+        format!("{w}:{h}")
+    } else {
+        format!("{:.2}:1", width as f64 / height as f64)
+    }
+}
+
+fn format_title_meta(state: &KglanceState, is_image: bool) -> String {
+    let mut parts: Vec<String> = Vec::with_capacity(4);
+
+    if is_image && !state.image.exif_content.is_empty() {
+        let metadata = &state.image.exif_parsed_lines;
+
+        if let Some((_, dimensions)) =
+            metadata.iter().find(|(k, _)| k == "Dimensions")
+        {
+            parts.push(dimensions.clone());
+
+            if let Some((w, h)) = dimensions.split_once('×') {
+                if let (Ok(width), Ok(height)) =
+                    (w.trim().parse::<u32>(), h.trim().parse::<u32>())
+                {
+                    let ratio = image_aspect_ratio(width, height);
+                    if !ratio.is_empty() {
+                        parts.push(ratio);
+                    }
+                }
+            }
+        }
+
+        if let Some((_, format)) =
+            metadata.iter().find(|(k, _)| k == "Format")
+        {
+            parts.push(format.clone());
+        }
+
+        if !state.file_size_text.is_empty() {
+            parts.push(state.file_size_text.clone());
+        }
+
+        return parts.join(" · ");
+    }
 
     let is_paged = file_has_any_extension(state, crate::features::pdf::parser::EXTENSIONS)
         || state.file_type_text.contains("PDF")

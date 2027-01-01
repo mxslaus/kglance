@@ -1744,7 +1744,12 @@ impl KglanceApp {
 
         let hide_footer = matches!(self.content(), Some(PreviewData::Unsupported(_)));
         let window =
-            crate::ui::window::view_window_with_options(&self.state, preview_body, hide_footer);
+            crate::ui::window::view_window_with_options(
+                &self.state,
+                preview_body,
+                hide_footer,
+                matches!(self.content(), Some(PreviewData::Image { .. })),
+            );
         let is_mod = self.ctrl_held;
         let has_lightbox = self.state.lightbox.is_some()
             || self.state.epub.lightbox.is_some()

@@ -20,15 +20,16 @@ pub fn view_window<'a>(
     state: &'a KglanceState,
     preview_body: Element<'a, Message>,
 ) -> Element<'a, Message> {
-    view_window_with_options(state, preview_body, false)
+    view_window_with_options(state, preview_body, false, false)
 }
 
 pub fn view_window_with_options<'a>(
     state: &'a KglanceState,
     preview_body: Element<'a, Message>,
     hide_footer: bool,
+    is_image: bool,
 ) -> Element<'a, Message> {
-    let mut stack = Stack::new().push(window_layout(state, preview_body, hide_footer));
+    let mut stack = Stack::new().push(window_layout(state, preview_body, hide_footer, is_image));
 
     if let Some(lightbox) = lightbox_layer(state) {
         stack = stack.push(lightbox);
@@ -55,6 +56,7 @@ fn window_layout<'a>(
     state: &'a KglanceState,
     preview_body: Element<'a, Message>,
     hide_footer: bool,
+    is_image: bool,
 ) -> Element<'a, Message> {
     let main_body = main_body(state, preview_body);
     let effective_hide_footer = hide_footer || state.config.ui.custom_title_bar;
@@ -67,7 +69,7 @@ fn window_layout<'a>(
         } else {
             title_bar::TitleBarMode::Full
         };
-        column![title_bar(state, title_bar_mode), body]
+        column![title_bar(state, title_bar_mode, is_image), body]
             .width(Length::Fill)
             .height(Length::Fill)
             .into()
