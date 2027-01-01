@@ -1,329 +1,259 @@
-<div align="center">
-  <img src="data/kglance.svg" alt="Kglance logo" width="96" height="96" />
-  <h1>Kglance</h1>
-  <p><strong>Near-instant file previews for Linux &amp; KDE Plasma 6, built in Rust and Iced.</strong></p>
+# Kglance QuickLook Edition
 
-  <p>
-    <a href="https://github.com/Mintori09/kglance/releases/latest">
-      <img src="https://img.shields.io/github/v/release/Mintori09/kglance?style=flat-square&color=blue" alt="Latest Release" />
-    </a>
-    <a href="https://github.com/Mintori09/kglance/actions/workflows/test.yml">
-      <img src="https://img.shields.io/github/actions/workflow/status/Mintori09/kglance/test.yml?branch=main&style=flat-square" alt="CI Status" />
-    </a>
-    <a href="LICENSE">
-      <img src="https://img.shields.io/badge/license-AGPL--3.0--only-orange?style=flat-square" alt="License: AGPL-3.0-only" />
-    </a>
-    <img src="https://img.shields.io/badge/platform-Linux%20(Wayland%20%2F%20X11)-lightgrey?style=flat-square" alt="Platform: Linux" />
-  </p>
+A more intuitive file preview experience for KDE Plasma.
 
-  <p>
-    <a href="#highlights">Highlights</a> •
-    <a href="#supported-formats">Formats</a> •
-    <a href="#installation">Installation</a> •
-    <a href="#usage">Usage</a> •
-    <a href="#keyboard-shortcuts">Shortcuts</a> •
-    <a href="#configuration">Configuration</a> •
-    <a href="#documentation">Docs</a>
-  </p>
-</div>
+[![License](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
+![Version](https://img.shields.io/badge/version-0.5.6--3-blue)
+![Desktop](https://img.shields.io/badge/desktop-KDE%20Plasma-1D99F3)
+![Language](https://img.shields.io/badge/language-Rust-orange)
 
-<p align="center">
-  <img src="data/images/demo.gif" width="96%" alt="Kglance live demo with Yazi hover sync previewing Markdown, 3D STL, CBZ comic book, audio, text, and Grid view" />
-  <br />
-  <sub><em>Live demo with Yazi hover sync: Markdown (tables, LaTeX, code), 3D STL, CBZ comic reader, audio, text, and Grid view.</em></sub>
-</p>
+[Русский](README.ru.md) ·
+[Releases](https://github.com/mxslaus/kglance/releases) ·
+[Upstream project](https://github.com/Mintori09/kglance) ·
+[Original README](UPSTREAM_README.md)
 
-Inspired by macOS QuickLook, **Kglance** (also known as *Oxiview*) previews code, Markdown, PDFs, EPUBs, comics, images, 3D models, spreadsheets, archives, and media with a single keypress.
+## Overview
 
-- **Daemon Mode:** Long-running background service on DBus (`org.mintori.Kglance`) that reuses the GPU-accelerated window for **~80ms first-render latency**.
-- **Standalone Mode:** Direct single-file preview (`kglance --standalone <file>`) that exits when closed.
+Kglance QuickLook Edition is an unofficial fork of Kglance,
+based on version 0.5.6 and inspired by macOS Quick Look
+and QuickLook for Windows.
 
----
+The goal is to make file previewing feel like a natural
+part of the desktop workflow, with intuitive navigation,
+enhanced image information and configurable behavior.
 
-## Highlights
+![QuickLook Preview](docs/quicklook/screenshots/01-preview.png)
 
-- **Instant Architecture & Fluid Motion**
-  - DBus-backed daemon with LRU memory/disk caching and virtualized loading for large files.
-  - Physics-based smooth scrolling, touchpad kinetic fling, and VSync-synchronized rendering.
-- **Rich Format & Reader Support**
-  - **Code & Text:** `syntect` syntax highlighting (including Slint and `justfile`), line numbers, search (`Ctrl+F`), word wrap, 4-space tab stops, and multiline selection.
-  - **Markdown & Readers:** 720px reading column, callouts, GFM tables, Mermaid diagrams, **inline SVG blocks** with diagram/source toggle, LaTeX math, `<ruby>` Furigana, **`.mdz` Markdown archives**, PDF continuous scroll with text selection/HTML copy, EPUB chapter reader, **`.cbz` Comic Book reader** (Manga RTL mode), and Typst (`.typ`) preview.
-  - **Images, Creative & 3D:** PNG/JPEG/WebP/GIF (animated playback), SVG (`resvg`), `.psd`, `.kra`, `.ora`, lossless rotation/flip, pixel clipboard copy, EXIF sidebar, plus interactive GPU `.stl`/`.obj` 3D viewer.
-  - **Data, Archives & Media:** Multi-tab SQLite inspector (`.db`, `.sqlite`), CSV/TSV/XLSX/ODS spreadsheets with dynamic font zoom, ZIP/Tar/GZ/7z tree view, font specimens, and GStreamer audio/video playback with waveforms.
-- **Power-User Workflow & File Triage**
-  - **Floating Selection Menu:** Instant plain/HTML copy and configurable custom shell actions (translation, dictionaries, AI streaming) with `$KGLANCE_TEXT` and `$KGLANCE_FILE_*` context.
-  - **Navigation & Triage:** Directory File Tree (`ge`), Document TOC (`gt`), Grid ↔ Detail view (`Tab`), and FreeDesktop Trash (`Delete`) with instant undo (`Ctrl+Z`).
-- **Native KDE Plasma 6 & Terminal Integration**
-  - Automatic Dark/Light theme sync (`"theme": "auto"`) via the freedesktop settings portal.
-  - Native Wayland outgoing drag-and-drop (`Ctrl + Drag`), plus first-class **Dolphin** (`Space` key via KIO Service Menu) and **Yazi** (`kglance.yazi`) integration.
+## QuickLook Edition enhancements
 
----
+### Intuitive navigation
 
-## Supported Formats
+- Browse adjacent images using the Left and Right arrow keys.
+- Navigate between files without closing the preview.
+- Dedicated previous and next file buttons.
+- Current file position and total file count.
+- Original keyboard shortcuts are preserved.
+- Plain arrow navigation is limited to image previews
+  to avoid interfering with other file viewers.
 
-| Category | Formats |
-| :--- | :--- |
-| **Code & Config** | `.rs`, `.py`, `.js`, `.ts`, `.tsx`, `.go`, `.c`, `.cpp`, `.java`, `.kt`, `.sh`, `.json`, `.toml`, `.yaml`, `.sql`, `.diff`, `.slint`, `justfile`, and 30+ more |
-| **Markdown** | `.md`, `.markdown`, `.mdz` (archive), variants (GFM tables, task lists, Mermaid, inline SVG blocks, LaTeX math, `<ruby>` Furigana, animated GIFs) |
-| **Documents** | `.pdf` (text selection & rich copy), `.epub`, `.cbz` (Manga RTL), `.typ` (`typst`), `.docx`, `.pptx`, `.odt`, `.odp` |
-| **Spreadsheets & DB** | `.csv`, `.tsv`, `.xlsx`, `.ods`, `.sqlite`, `.sqlite3`, `.db`, `.db3` |
-| **Images & Creative** | `.png`, `.jpg`, `.webp`, `.gif` (animated), `.bmp`, `.ico`, `.svg`, `.psd`, `.kra`, `.ora` |
-| **3D Models** | `.stl` (binary & ASCII), `.obj` (GPU orbit camera, flat/smooth/wireframe shading) |
-| **Archives & Fonts** | `.zip`, `.tar`, `.gz`, `.tgz`, `.xz`, `.txz`, `.7z` · `.ttf`, `.otf`, `.woff`, `.woff2` |
-| **Audio & Video** | `.mp3`, `.wav`, `.flac`, `.ogg`, `.aac`, `.m4a`, `.opus` · `.mp4`, `.mkv`, `.avi`, `.mov`, `.webm` |
-| **Folders** | Any directory — browse and navigate contents directly |
+### Enhanced image title bar
 
-Files without a matching extension fall back to plain text rendering. See the full list in [Supported File Formats](docs/user-guide/supported-formats.md).
+Display useful image information directly in the title bar:
 
----
+- Image dimensions.
+- Aspect ratio.
+- File format.
+- File size.
+- Optional megapixel count.
+- Context-aware information button.
+
+Each element can be configured independently.
+
+### Extended image metadata
+
+Additional image information includes:
+
+- Aspect ratio and megapixel count.
+- Color model and bit depth.
+- Bits per pixel.
+- Alpha channel information.
+- ICC profile presence and size, when available.
+
+![Image Information](docs/quicklook/screenshots/02-image-info.png)
+
+### Transient zoom indicator
+
+A temporary zoom indicator displays the current image scale
+while zooming and disappears automatically.
+
+Its visibility and display duration are configurable.
+
+![Zoom Indicator](docs/quicklook/screenshots/03-zoom.png)
+
+### Native customization
+
+All QuickLook Edition settings are integrated into
+the native Kglance Window settings page.
+
+| Image title bar | Behavior |
+| --- | --- |
+| ![Title Settings](docs/quicklook/screenshots/04-title-settings.png) | ![Behavior Settings](docs/quicklook/screenshots/05-behavior-settings.png) |
+
+Available options include:
+
+- Individual title bar metadata elements.
+- Information button visibility.
+- Navigation bar visibility.
+- Left and Right arrow navigation.
+- Zoom indicator visibility.
+- Zoom indicator duration from 0.5 to 3 seconds.
+
+Settings are persistent and can be reset to defaults.
+
+## Optional KWin integration
+
+### Click away to dismiss
+
+An additional KWin script provides automatic preview
+dismissal when the preview window loses focus.
+
+For example, clicking another window closes the preview
+while keeping the Kglance background daemon running.
+
+This makes the preview workflow feel closer to macOS
+Quick Look and QuickLook for Windows.
+
+The script is a separate, optional KDE integration.
+It is not built into the Kglance preview engine.
 
 ## Installation
 
-### Pre-built Packages (GitHub Releases)
+### Arch Linux / FurrOS
 
-Download pre-built binaries for `x86_64` (`amd64`) and `aarch64` (`arm64`) from [GitHub Releases](https://github.com/Mintori09/kglance/releases/latest) (or browse [all versions](https://github.com/Mintori09/kglance/releases)):
+Download the package from the Releases page
+once the first public release is available:
 
-| Format | `x86_64` (`amd64`) | `aarch64` (`arm64`) | Distro / Use |
-| :--- | :--- | :--- | :--- |
-| **AppImage** | [Kglance-0.5.5-x86_64.AppImage](https://github.com/Mintori09/kglance/releases/download/v0.5.5/Kglance-0.5.5-x86_64.AppImage) | [Kglance-0.5.5-aarch64.AppImage](https://github.com/Mintori09/kglance/releases/download/v0.5.5/Kglance-0.5.5-aarch64.AppImage) | Universal Linux (portable) |
-| **Debian (`.deb`)** | [kglance_0.5.5-1_amd64.deb](https://github.com/Mintori09/kglance/releases/download/v0.5.5/kglance_0.5.5-1_amd64.deb) | [kglance_0.5.5-1_arm64.deb](https://github.com/Mintori09/kglance/releases/download/v0.5.5/kglance_0.5.5-1_arm64.deb) | Debian, Ubuntu, Mint |
-| **RPM (`.rpm`)** | [kglance-0.5.5-1.x86_64.rpm](https://github.com/Mintori09/kglance/releases/download/v0.5.5/kglance-0.5.5-1.x86_64.rpm) | [kglance-0.5.5-1.aarch64.rpm](https://github.com/Mintori09/kglance/releases/download/v0.5.5/kglance-0.5.5-1.aarch64.rpm) | Fedora, openSUSE |
-| **Arch Linux (`.pkg.tar.zst`)** | [kglance-0.5.6-1-x86_64.pkg.tar.zst](https://github.com/Mintori09/kglance/releases/download/v0.5.6/kglance-0.5.6-1-x86_64.pkg.tar.zst) | [kglance-0.5.6-1-aarch64.pkg.tar.zst](https://github.com/Mintori09/kglance/releases/download/v0.5.6/kglance-0.5.6-1-aarch64.pkg.tar.zst) | Arch Linux, CachyOS, EndeavourOS |
-| **Archive (`.tar.gz`)** | [x86_64-unknown-linux-gnu.tar.gz](https://github.com/Mintori09/kglance/releases/download/v0.5.5/kglance-0.5.5-x86_64-unknown-linux-gnu.tar.gz) | [aarch64-unknown-linux-gnu.tar.gz](https://github.com/Mintori09/kglance/releases/download/v0.5.5/kglance-0.5.5-aarch64-unknown-linux-gnu.tar.gz) | Manual install / other distros |
+https://github.com/mxslaus/kglance/releases
 
-Verify checksums with [SHA256SUMS](https://github.com/Mintori09/kglance/releases/download/v0.5.5/SHA256SUMS). Want the latest unreleased commits? Check the [Nightly pre-release](https://github.com/Mintori09/kglance/releases/tag/nightly).
+Install the downloaded package:
 
 ```bash
-# Debian / Ubuntu
-sudo apt install ./kglance_*_amd64.deb
-
-# Fedora
-sudo dnf install ./kglance-*.x86_64.rpm
-
-# Arch Linux
-sudo pacman -U ./kglance-*.pkg.tar.zst
-
-# AppImage
-chmod +x Kglance-*.AppImage && ./Kglance-*.AppImage
+sudo pacman -U kglance-0.5.6-3-x86_64.pkg.tar.zst
 ```
 
-### Arch Linux (AUR)
+If replacing a running Kglance installation,
+stop its background service before installation.
 
-Build and install using the included [`packaging/aur/PKGBUILD`](packaging/aur/PKGBUILD):
+Enable and start the background service:
 
 ```bash
-cd packaging/aur && makepkg -si
+systemctl --user daemon-reload
+systemctl --user enable kglance.service
+systemctl --user restart kglance.service
 ```
 
-### Build from Source
+The package replaces the original Kglance package.
+The locally built package is unsigned.
 
-Requires **Rust 1.85+** (Edition 2024) and system development libraries (`fontconfig`, `freetype2`, `libxkbcommon`, `gstreamer`).
+### Enable the custom title bar
 
-<details>
-<summary>System build dependencies (Arch / Ubuntu &amp; Debian / Fedora)</summary>
+Open Kglance settings and navigate to Window.
 
-| Component | Purpose |
-| :--- | :--- |
-| `fontconfig`, `freetype2` | Font matching and rendering |
-| `libxkbcommon` | Wayland &amp; X11 keycode handling |
-| `gstreamer`, `gst-plugins-base` (+ `good`/`bad`/`libav`) | Audio/video decoding &amp; playback |
-| `typst` *(optional CLI)* | `.typ` document compilation |
-| `libreoffice` *(optional CLI)* | Fallback conversion for `.docx`, `.pptx`, `.odt`, `.ods`, `.odp` |
+Enable Custom title bar to display the enhanced image
+title and the dedicated QuickLook navigation bar.
 
-- **Arch Linux:**
+## Dolphin integration
 
-  ```bash
-  sudo pacman -Syu fontconfig freetype2 libxkbcommon gstreamer gst-plugins-base gst-plugins-good gst-plugins-bad gst-libav gst-plugin-va gst-plugins-ugly libreoffice-fresh
-  ```
+Kglance already provides a Quick Preview action
+through its Dolphin service menu.
 
-- **Ubuntu / Debian:**
+To enable Space key previews:
 
-  ```bash
-  sudo apt install libfontconfig1-dev libfreetype-dev libxkbcommon-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev gstreamer1.0-plugins-good gstreamer1.0-plugins-bad libreoffice
-  ```
+1. Open Dolphin keyboard shortcut settings.
+2. Find the Quick Preview action.
+3. Assign the Space key.
+4. Resolve the existing selection shortcut conflict
+   if prompted.
 
-- **Fedora:**
+This is a Dolphin configuration step using functionality
+provided by the original Kglance project.
 
-  ```bash
-  sudo dnf install fontconfig-devel freetype-devel libxkbcommon-devel gstreamer1-devel gstreamer1-plugins-base-devel gstreamer1-plugins-good gstreamer1-plugins-bad-free gstreamer1-plugins-bad-free-devel libreoffice
-  ```
+### Recommended preview workflow
 
-</details>
+| Action | Behavior |
+| --- | --- |
+| Space in Dolphin | Open the selected file preview |
+| Left / Right | Browse adjacent images |
+| Escape | Close the preview |
+| Click another window | Close the preview with the optional KWin script |
+| Mouse wheel over image | Zoom and display the scale indicator |
+
+Space key integration, Escape handling and the background
+daemon are inherited from the original project.
+
+## Install the optional KWin script
+
+Clone or download this repository and run the following
+commands from its root directory:
 
 ```bash
-cargo build --release
-# Binary output: target/release/kglance
+mkdir -p ~/.local/share/kwin/scripts
+
+cp -a extras/kwin/kglance-autoclose \
+  ~/.local/share/kwin/scripts/
+
+kwriteconfig6 --file kwinrc --group Plugins \
+  --key kglance-autocloseEnabled true
+
+qdbus6 org.kde.KWin /KWin reconfigure
 ```
 
-### File Manager Integrations
-
-#### Dolphin (KDE Plasma 6)
-
-Ensure `kglance` is in your `PATH` (or pass `BIN=/path/to/kglance`), then install the KIO Service Menu and bind `Space`:
+To disable automatic preview dismissal:
 
 ```bash
-# Install context menu + automatically bind Space in dolphinui.rc
-./scripts/dolphin-setup.sh install --shortcut
+kwriteconfig6 --file kwinrc --group Plugins \
+  --key kglance-autocloseEnabled false
 
-# Or run directly from GitHub
-bash <(curl -s https://raw.githubusercontent.com/Mintori09/kglance/main/scripts/dolphin-setup.sh) install --shortcut
+qdbus6 org.kde.KWin /KWin reconfigure
 ```
 
-Restart Dolphin (`killall dolphin`) to apply. To uninstall: `./scripts/dolphin-setup.sh uninstall`. See [Dolphin Integration Guide](docs/user-guide/integrations/dolphin.md) for manual shortcut setup.
+## Build from source
 
-#### Yazi (Terminal File Manager)
-
-1. Install the plugin:
-
-   ```bash
-   mkdir -p "${XDG_CONFIG_HOME:-$HOME/.config}/yazi/plugins/kglance.yazi"
-   curl -fsSL https://raw.githubusercontent.com/Mintori09/kglance/main/kglance.yazi/main.lua -o "${XDG_CONFIG_HOME:-$HOME/.config}/yazi/plugins/kglance.yazi/main.lua"
-   ```
-
-2. Enable hover sync in `${XDG_CONFIG_HOME:-$HOME/.config}/yazi/init.lua`:
-
-   ```lua
-   require("kglance"):setup()
-   ```
-
-3. Bind `<Space>` in `${XDG_CONFIG_HOME:-$HOME/.config}/yazi/keymap.toml`:
-
-   ```toml
-   [[mgr.prepend_keymap]]
-   on   = [ "<Space>" ]
-   run  = "shell --orphan -- kglance %h"
-   desc = "Open hovered file with kglance"
-   ```
-
-See [Yazi Integration Guide](docs/user-guide/integrations/yazi.md) for troubleshooting and details.
-
----
-
-## Usage
+Requirements include Rust stable, Cargo, clang, mold,
+pkgconf, base-devel and the dependencies listed in PKGBUILD.
 
 ```bash
-# Start background Daemon (DBus: org.mintori.Kglance)
-kglance daemon
+git clone --branch custom/quicklook \
+  https://github.com/mxslaus/kglance.git
 
-# Preview a file (auto-connects to Daemon or falls back to Standalone)
-kglance /path/to/file
+cd kglance
 
-# Force Standalone mode (exits on close)
-kglance --standalone /path/to/file
+makepkg -si
 ```
 
----
+## Compatibility
 
-## Keyboard Shortcuts
+| Environment | Status |
+| --- | --- |
+| FurrOS (Arch Linux based) | Tested |
+| KDE Plasma | Tested |
+| Wayland | Tested |
+| x86_64 | Tested |
+| Standard Arch Linux | Not independently tested |
+| Other Linux distributions | Not tested |
+| X11 | Not tested |
 
-| Shortcut | Action | Context |
-| :--- | :--- | :--- |
-| `Space` / `Esc` | Close preview (or close search bar) | Global |
-| `Tab` | Toggle Detail ↔ Grid view | Global |
-| `j` / `k` · `u` / `d` · `gg` / `G` | Vim scroll, half-page, top/bottom | Scrollable content |
-| `Ctrl` + `F` / `/` | Search text (or type directly in Grid view) | Text, Markdown, JSON, CSV, Grid |
-| `ge` / `gt` | Toggle File Tree / Table of Contents sidebar | Global / Documents |
-| `Ctrl` + `=` / `Ctrl` + `-` / `Ctrl` + Wheel | Zoom or scale font size | Images, PDF, Text, Spreadsheets |
-| `Ctrl` + `C` | Copy path, selected text, or image bitmap | Global |
-| `Delete` / `Ctrl` + `Z` | Move file to Trash / Undo trash | Global |
-| `Ctrl` + `,` | Open Settings | Global |
+## Project status
 
-<details>
-<summary>View all keyboard shortcuts (Images, JSON, Typst, Comic, Media, Playlist)</summary>
+The release build and the main QuickLook features
+have been tested on the developer's desktop.
 
-| Shortcut | Action | Scope / Context |
-| :--- | :--- | :--- |
-| `Enter` | Open file in default app / Open folder | Global / Folder view |
-| `Ctrl` + `T` | Cycle color theme | Global |
-| `Ctrl` + `A` | Select all text | Text, Code, Markdown, EPUB |
-| `Ctrl` + `Drag` | Drag current file/folder to external apps | Detail view / Lightbox |
-| `Ctrl` + `Shift` + `←` / `Ctrl` + `PageUp` | Previous file in directory | Playlist |
-| `Ctrl` + `Shift` + `→` / `Ctrl` + `PageDown` | Next file in directory | Playlist |
-| `←` / `→` | Seek -5s / +5s or Previous / Next chapter | Video, Audio, EPUB |
-| `h` / `l` / `←` / `→` | Horizontal scroll / Expand or collapse node | Spreadsheets, JSON Tree, Code |
-| `Shift` + Scroll | Adjust reading column width | Markdown, EPUB |
-| `Shift` + `=` / `Shift` + `0` | Reset font size (14px) / reader width (820px) | Text, Code, Markdown, EPUB |
-| `=` / `0` (or `Ctrl` + `0`) | Fit image to window / Reset zoom, pan, rotation, flip | Image preview |
-| `r` / `Shift` + `R` | Rotate image 90° clockwise / counter-clockwise | Image preview |
-| `h` / `v` | Flip image horizontally / vertically | Image preview |
-| `Ctrl` + `W` | Toggle word wrap | Text, Code, JSON, Typst |
-| `Ctrl` + `e` / `Ctrl` + `E` | Expand / Collapse all JSON tree nodes | JSON preview |
-| `Ctrl` + `P` | Toggle JSON Tree vs Raw formatted view | JSON preview |
-| `s` / `S` | Toggle Compiled Preview vs Source | Typst (`.typ`) preview |
-| `Right` / `d` / `l` / `Space` | Next page (LTR) / Previous page (Manga RTL) | Comic (`.cbz`) preview |
-| `Left` / `a` / `h` | Previous page (LTR) / Next page (Manga RTL) | Comic (`.cbz`) preview |
-| `PageDown` / `PageUp` | Jump 5 pages forward / backward | Comic (`.cbz`) preview |
-| `Home` / `End` | First page / Last page | Comic (`.cbz`) preview |
-| `m` | Toggle Manga mode (RTL vs LTR) | Comic (`.cbz`) preview |
-| `f` | Cycle fit mode (Fit Both, Fit Width, Fit Height) | Comic (`.cbz`) preview |
+Known limitations:
 
-Full cheatsheet: [Keyboard Shortcuts](docs/user-guide/keyboard-shortcuts.md).
+- Full automated test suite completion is not confirmed.
+- A Typst parser test failed during testing.
+- Workspace test compilation failures were encountered
+  in kglance-ui and kglance-dbus.
+- Compatibility with future upstream versions
+  requires additional testing.
 
-</details>
+See [Changelog](CHANGELOG_QUICKLOOK.md) for details.
 
----
+## Credits
 
-## Configuration
+Based on the original Kglance application by Mintori09
+and its contributors.
 
-Kglance auto-creates `${XDG_CONFIG_HOME:-$HOME/.config}/kglance/config.json` on first launch. Minimal example:
+- Original project: https://github.com/Mintori09/kglance
+- QuickLook Edition modifications: mxslaus
 
-```json
-{
-  "ui": {
-    "theme": "auto",
-    "theme_light": "gruvbox-light",
-    "theme_dark": "nord",
-    "font_size": 14.0,
-    "epub_reading_mode": "single_chapter",
-    "ruby_display_mode": "stacked"
-  },
-  "scroll": {
-    "smooth_scroll_enabled": true,
-    "friction": 1.8,
-    "spring_stiffness": 180.0
-  },
-  "selection_menu": {
-    "enabled": true,
-    "custom_actions": [
-      {
-        "name": "Translate VI",
-        "command": "trans -b :vi",
-        "enabled": true,
-        "popup": true,
-        "toast": false,
-        "stream": false
-      }
-    ]
-  }
-}
-```
+The original preview engine, supported file viewers
+and existing integrations are inherited from Kglance.
 
-- **Themes:** `auto` (syncs with system light/dark), Dark (`dark`, `catppuccin-mocha`, `tokyo-night`, `gruvbox-dark`, `nord`, `dracula`, `proper-dark`), Light (`light`, `catppuccin-latte`, `tokyo-night-day`, `gruvbox-light`, `nord-light`, `solarized-light`).
-- **Custom Actions Context:** Commands receive selected text via `stdin` and `$KGLANCE_TEXT`, plus `$KGLANCE_FILE`, `$KGLANCE_FILE_DIR`, `$KGLANCE_FILE_NAME`, `$KGLANCE_FILE_STEM`, and `$KGLANCE_FILE_EXT`.
-- **Full Reference:** [`data/examples/config.example.json`](data/examples/config.example.json) · [Configuration Guide](docs/user-guide/configuration.md) · [Custom Actions Guide](docs/user-guide/custom-actions.md).
+This is an independent, unofficial fork.
 
----
+## License
 
-## Architecture
+AGPL-3.0-only.
 
-```mermaid
-flowchart LR
-    FM["File Manager / Terminal<br/>(Dolphin, Yazi, CLI)"] -->|DBus IPC via zbus| D["Kglance Daemon"]
-    D --> P["Preview Engine<br/>(Parsers &amp; LRU Cache)"]
-    D --> UI["Iced UI<br/>(Hardware Accelerated)"]
-    P --> UI
-```
-
----
-
-## Documentation
-
-- **User Guide:** [Installation](docs/user-guide/installation.md) · [Configuration](docs/user-guide/configuration.md) · [Custom Actions](docs/user-guide/custom-actions.md) · [Shortcuts](docs/user-guide/keyboard-shortcuts.md) · [Formats](docs/user-guide/supported-formats.md) · [Autostart](docs/user-guide/integrations/autostart.md) · [Dolphin](docs/user-guide/integrations/dolphin.md) · [Yazi](docs/user-guide/integrations/yazi.md)
-
----
-
-## Contributing & License
-
-Contributions are welcome. Use the `just` recipes in [`justfile`](justfile) for building and verification (`just build`, `just test`, `just clippy`, `just fmt-check`), and review [`AGENTS.md`](AGENTS.md) for architecture and code standards.
-
-Distributed under the **GNU AGPL-3.0-only** license. See [`LICENSE`](LICENSE) for details.
+See [LICENSE](LICENSE) for details.
