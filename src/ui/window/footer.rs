@@ -410,3 +410,61 @@ fn typst_toggle_button<'a>(state: &KglanceState, font: iced::Font) -> Option<Ele
 #[cfg(test)]
 #[path = "footer_tests.rs"]
 mod tests;
+
+
+/// Compact Quick Look file navigation bar.
+pub(super) fn quicklook_navigation<'a>(
+    state: &'a KglanceState,
+) -> Element<'a, Message> {
+    let total = state.playlist.len();
+
+    if total <= 1
+        || state.current_index >= total
+        || !matches!(&state.view_mode, crate::core::ViewMode::Detail)
+    {
+        return Space::new().height(0).into();
+    }
+
+    let modern = modern_tokens(state);
+    let font = crate::ui::theme::font::get_main_font(
+        state.config.ui.font_family.as_deref()
+    );
+
+    let previous = footer_toggle_button(
+        text("‹").size(18).font(font).into(),
+        false,
+        crate::app::messages::NavigationMsg::PrevFileClicked.into(),
+        modern,
+    );
+
+    let next = footer_toggle_button(
+        text("›").size(18).font(font).into(),
+        false,
+        crate::app::messages::NavigationMsg::NextFileClicked.into(),
+        modern,
+    );
+
+    let counter = status_text(
+        format!("{} / {}", state.current_index + 1, total),
+        font,
+        modern,
+    );
+
+    let controls = row![previous, counter, next]
+        .spacing(spacing::M)
+        .align_y(Alignment::Center);
+
+    let bar = container(controls)
+        .width(Length::Fill)
+        .height(32)
+        .align_x(Alignment::Center)
+        .align_y(Alignment::Center)
+        .style(move |_: &iced::Theme| chrome::status_bar_style(modern));
+
+    let divider = container(Space::new())
+        .width(Length::Fill)
+        .height(1)
+        .style(move |_: &iced::Theme| chrome::divider_style(modern));
+
+    column![divider, bar].into()
+}

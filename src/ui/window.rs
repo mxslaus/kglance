@@ -69,7 +69,11 @@ fn window_layout<'a>(
         } else {
             title_bar::TitleBarMode::Full
         };
-        column![title_bar(state, title_bar_mode, is_image), body]
+        column![
+            title_bar(state, title_bar_mode, is_image),
+            body,
+            footer::quicklook_navigation(state)
+        ]
             .width(Length::Fill)
             .height(Length::Fill)
             .into()
