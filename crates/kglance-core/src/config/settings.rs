@@ -90,6 +90,31 @@ impl std::fmt::Display for MermaidRenderer {
     }
 }
 
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq)]
+#[serde(default)]
+pub struct QuickLookConfig {
+    pub show_dimensions: bool,
+    pub show_aspect_ratio: bool,
+    pub show_format: bool,
+    pub show_file_size: bool,
+    pub show_megapixels: bool,
+    pub show_info_button: bool,
+}
+
+impl Default for QuickLookConfig {
+    fn default() -> Self {
+        Self {
+            show_dimensions: true,
+            show_aspect_ratio: true,
+            show_format: true,
+            show_file_size: true,
+            show_megapixels: false,
+            show_info_button: true,
+        }
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(default)]
 pub struct UiConfig {
@@ -133,6 +158,7 @@ pub struct UiConfig {
     pub remember_window_size: bool,
     #[serde(default)]
     pub custom_title_bar: bool,
+    pub quicklook: QuickLookConfig,
 }
 
 fn default_theme_light() -> String {
@@ -183,6 +209,7 @@ impl Default for UiConfig {
             json_tree_view: default_json_tree_view(),
             remember_window_size: false,
             custom_title_bar: false,
+            quicklook: QuickLookConfig::default(),
         }
     }
 }

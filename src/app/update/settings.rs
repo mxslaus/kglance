@@ -355,6 +355,36 @@ pub fn handle_settings_message(app: &mut KglanceApp, msg: SettingsMsg) -> Task<M
             app.commit_config_change("json tree view changed");
             Task::none()
         }
+        SettingsMsg::QuickLookDimensionsChanged(enabled) => {
+            app.state.config.ui.quicklook.show_dimensions = enabled;
+            app.commit_config_change("quicklook show_dimensions changed");
+            Task::none()
+        }
+        SettingsMsg::QuickLookAspectRatioChanged(enabled) => {
+            app.state.config.ui.quicklook.show_aspect_ratio = enabled;
+            app.commit_config_change("quicklook show_aspect_ratio changed");
+            Task::none()
+        }
+        SettingsMsg::QuickLookFormatChanged(enabled) => {
+            app.state.config.ui.quicklook.show_format = enabled;
+            app.commit_config_change("quicklook show_format changed");
+            Task::none()
+        }
+        SettingsMsg::QuickLookFileSizeChanged(enabled) => {
+            app.state.config.ui.quicklook.show_file_size = enabled;
+            app.commit_config_change("quicklook show_file_size changed");
+            Task::none()
+        }
+        SettingsMsg::QuickLookMegapixelsChanged(enabled) => {
+            app.state.config.ui.quicklook.show_megapixels = enabled;
+            app.commit_config_change("quicklook show_megapixels changed");
+            Task::none()
+        }
+        SettingsMsg::QuickLookInfoButtonChanged(enabled) => {
+            app.state.config.ui.quicklook.show_info_button = enabled;
+            app.commit_config_change("quicklook show_info_button changed");
+            Task::none()
+        }
         SettingsMsg::CustomTitleBarChanged(enabled) => {
             if app.state.config.ui.custom_title_bar == enabled {
                 return Task::none();
@@ -695,6 +725,7 @@ pub fn handle_settings_message(app: &mut KglanceApp, msg: SettingsMsg) -> Task<M
             let custom_title_bar_changed =
                 app.state.config.ui.custom_title_bar != default_config.ui.custom_title_bar;
             app.state.config.ui.custom_title_bar = default_config.ui.custom_title_bar;
+            app.state.config.ui.quicklook = default_config.ui.quicklook;
             app.state.config.cache = default_config.cache.clone();
             app.state.apply_scroll_config(&default_config.scroll);
             app.state.cache.set_max_bytes(

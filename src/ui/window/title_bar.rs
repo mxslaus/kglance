@@ -149,7 +149,10 @@ pub(super) fn title_bar<'a>(state: &'a KglanceState, mode: TitleBarMode, is_imag
 
     let mut action_btns: Vec<Element<'a, Message>> = Vec::with_capacity(3);
     if !is_compact {
-        if is_image && !state.image.exif_content.is_empty() {
+        if is_image
+            && state.config.ui.quicklook.show_info_button
+            && !state.image.exif_content.is_empty()
+        {
             action_btns.push(icon_button(
                 &HANDLE_INFO,
                 "Image info (I)",
@@ -295,53 +298,28 @@ fn file_has_any_extension(state: &KglanceState, extensions: &[&str]) -> bool {
     })
 }
 
-fn image_aspect_ratio(width: u32, height: u32) -> String {
-    let (mut a, mut b) = (width, height);
-    while b != 0 {
-        (a, b) = (b, a % b);
-    }
-    if a == 0 || width == 0 || height == 0 {
-        return String::new();
-    }
-    let w = width / a;
-    let h = height / a;
-    if w <= 100 && h <= 100 {
-        format!("{w}:{h}")
-    } else {
-        format!("{:.2}:1", width as f64 / height as f64)
-    }
-}
-
 fn format_title_meta(state: &KglanceState, is_image: bool) -> String {
     let mut parts: Vec<String> = Vec::with_capacity(4);
 
-    if is_image && !state.image.exif_content.is_empty() {
+    if is_image {
+        let options = &state.config.ui.quicklook;
         let metadata = &state.image.exif_parsed_lines;
 
-        if let Some((_, dimensions)) =
-            metadata.iter().find(|(k, _)| k == "Dimensions")
-        {
-            parts.push(dimensions.clone());
-
-            if let Some((w, h)) = dimensions.split_once('×') {
-                if let (Ok(width), Ok(height)) =
-                    (w.trim().parse::<u32>(), h.trim().parse::<u32>())
-                {
-                    let ratio = image_aspect_ratio(width, height);
-                    if !ratio.is_empty() {
-                        parts.push(ratio);
-                    }
-                }
+        for (enabled, key) in [
+            (options.show_dimensions, "Dimensions"),
+            (options.show_aspect_ratio, "Aspect ratio"),
+            (options.show_format, "Format"),
+            (options.show_megapixels, "Megapixels"),
+        ] {
+            if enabled
+                && let Some((_, value)) =
+                    metadata.iter().find(|(k, _)| k == key)
+            {
+                parts.push(value.clone());
             }
         }
 
-        if let Some((_, format)) =
-            metadata.iter().find(|(k, _)| k == "Format")
-        {
-            parts.push(format.clone());
-        }
-
-        if !state.file_size_text.is_empty() {
+        if options.show_file_size && !state.file_size_text.is_empty() {
             parts.push(state.file_size_text.clone());
         }
 

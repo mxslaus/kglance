@@ -202,6 +202,7 @@ pub fn view_settings_window<'a>(state: &'a KglanceState) -> Element<'a, Message>
         json_tree_view: state.config.ui.json_tree_view,
         remember_window_size: state.config.ui.remember_window_size,
         custom_title_bar: state.config.ui.custom_title_bar,
+        quicklook: state.config.ui.quicklook,
     };
 
     let theme = iced::Theme::from(state.app_theme);

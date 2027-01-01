@@ -141,7 +141,88 @@ pub fn window_tab<'a>(theme: &Theme, config: &UiConfig, main_font: Font) -> Elem
     .padding(spacing::M)
     .style(default_card);
 
-    column![launch_card, constraints_card]
+
+    let quicklook_card = container(
+        column![
+            text("Quick Look — Image title bar")
+                .size(typography::CAPTION)
+                .font(main_font)
+                .style(move |_| iced::widget::text::Style {
+                    color: Some(base_colors.text_dim)
+                }),
+            toggler_row(
+                "Image dimensions",
+                "Show image width and height",
+                config.quicklook.show_dimensions,
+                |enabled| Message::Settings(
+                    SettingsMsg::QuickLookDimensionsChanged(enabled)
+                ),
+                main_font,
+                base_colors.text,
+                base_colors.text_dim,
+            ),
+            toggler_row(
+                "Aspect ratio",
+                "Show image proportions",
+                config.quicklook.show_aspect_ratio,
+                |enabled| Message::Settings(
+                    SettingsMsg::QuickLookAspectRatioChanged(enabled)
+                ),
+                main_font,
+                base_colors.text,
+                base_colors.text_dim,
+            ),
+            toggler_row(
+                "Image format",
+                "Show JPEG, PNG and other formats",
+                config.quicklook.show_format,
+                |enabled| Message::Settings(
+                    SettingsMsg::QuickLookFormatChanged(enabled)
+                ),
+                main_font,
+                base_colors.text,
+                base_colors.text_dim,
+            ),
+            toggler_row(
+                "File size",
+                "Show image file size",
+                config.quicklook.show_file_size,
+                |enabled| Message::Settings(
+                    SettingsMsg::QuickLookFileSizeChanged(enabled)
+                ),
+                main_font,
+                base_colors.text,
+                base_colors.text_dim,
+            ),
+            toggler_row(
+                "Megapixels",
+                "Show total image resolution in MP",
+                config.quicklook.show_megapixels,
+                |enabled| Message::Settings(
+                    SettingsMsg::QuickLookMegapixelsChanged(enabled)
+                ),
+                main_font,
+                base_colors.text,
+                base_colors.text_dim,
+            ),
+            toggler_row(
+                "Image information button",
+                "Show the info button in the title bar",
+                config.quicklook.show_info_button,
+                |enabled| Message::Settings(
+                    SettingsMsg::QuickLookInfoButtonChanged(enabled)
+                ),
+                main_font,
+                base_colors.text,
+                base_colors.text_dim,
+            ),
+        ]
+        .spacing(spacing::M),
+    )
+    .padding(spacing::M)
+    .style(default_card);
+
+    column![launch_card, constraints_card, quicklook_card]
         .spacing(spacing::M)
         .into()
 }
