@@ -138,6 +138,29 @@ impl super::KglanceApp {
             return task;
         }
 
+        // Quick Look style image navigation.
+        if matches!(self.content(), Some(PreviewData::Image { .. }))
+            && matches!(&self.state.view_mode, crate::core::ViewMode::Detail)
+            && !self.is_search_active()
+            && let Some(chord) = chord
+            && chord.modifiers == ModifierSet::NONE
+        {
+            let navigation = match chord.key {
+                KeyPattern::Named(Named::ArrowRight) => {
+                    Some(crate::app::messages::NavigationMsg::NextFileClicked)
+                }
+                KeyPattern::Named(Named::ArrowLeft) => {
+                    Some(crate::app::messages::NavigationMsg::PrevFileClicked)
+                }
+                _ => None,
+            };
+
+            if let Some(msg) = navigation {
+                self.stop_active_scroll_animations();
+                return self.update(msg.into());
+            }
+        }
+
         if let Some(task) = self.handle_scroll_shortcuts(&key, modifiers) {
             return task;
         }
