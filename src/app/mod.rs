@@ -1604,10 +1604,13 @@ impl KglanceApp {
                         base
                     }
                 }
-                PreviewData::Image { .. } => crate::ui::views::view_image(
-                    &self.state.image,
-                    self.state.config.ui.font_family.as_deref(),
-                ),
+                PreviewData::Image { .. } =>
+                    crate::features::image::view::view_image_with_options(
+                        &self.state.image,
+                        self.state.config.ui.font_family.as_deref(),
+                        self.state.config.ui.quicklook.show_zoom_indicator,
+                        self.state.config.ui.quicklook.zoom_indicator_duration_ms,
+                    ),
                 PreviewData::Font {
                     name,
                     family,

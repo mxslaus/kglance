@@ -100,6 +100,10 @@ pub struct QuickLookConfig {
     pub show_file_size: bool,
     pub show_megapixels: bool,
     pub show_info_button: bool,
+    pub show_navigation_bar: bool,
+    pub arrow_navigation: bool,
+    pub show_zoom_indicator: bool,
+    pub zoom_indicator_duration_ms: u64,
 }
 
 impl Default for QuickLookConfig {
@@ -111,6 +115,10 @@ impl Default for QuickLookConfig {
             show_file_size: true,
             show_megapixels: false,
             show_info_button: true,
+            show_navigation_bar: true,
+            arrow_navigation: true,
+            show_zoom_indicator: true,
+            zoom_indicator_duration_ms: 1500,
         }
     }
 }

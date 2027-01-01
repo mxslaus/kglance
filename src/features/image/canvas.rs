@@ -33,6 +33,8 @@ struct CanvasState {
 pub struct ImageCanvas<'a, Message> {
     image: &'a ImageState,
     camera: &'a Camera,
+    show_zoom_indicator: bool,
+    zoom_indicator_duration_ms: u64,
     width: Length,
     height: Length,
     on_zoom: Option<Box<dyn Fn(f32, Point) -> Message + 'a>>,
@@ -45,12 +47,20 @@ impl<'a, Message> ImageCanvas<'a, Message> {
         Self {
             image,
             camera,
+            show_zoom_indicator: true,
+            zoom_indicator_duration_ms: 1500,
             width: Length::Fill,
             height: Length::Fill,
             on_zoom: None,
             on_pan: None,
             on_double_click: None,
         }
+    }
+
+    pub fn zoom_indicator(mut self, enabled: bool, duration_ms: u64) -> Self {
+        self.show_zoom_indicator = enabled;
+        self.zoom_indicator_duration_ms = duration_ms.clamp(500, 3000);
+        self
     }
 
     pub fn width(mut self, width: Length) -> Self {
@@ -126,7 +136,11 @@ where
             .or(self.image.preview_handle.as_ref())
             .map(|handle| handle.id());
 
-        if state.last_image_id != image_id {
+        if !self.show_zoom_indicator {
+            state.last_image_id = image_id;
+            state.last_zoom = Some(self.camera.zoom);
+            state.zoom_visible_until = None;
+        } else if state.last_image_id != image_id {
             state.last_image_id = image_id;
             state.last_zoom = Some(self.camera.zoom);
             state.zoom_visible_until = None;
@@ -134,7 +148,7 @@ where
             if let Some(previous) = state.last_zoom {
                 if (previous - self.camera.zoom).abs() > 0.0001 {
                     state.zoom_visible_until =
-                        Some(Instant::now() + Duration::from_millis(1500));
+                        Some(Instant::now() + Duration::from_millis(self.zoom_indicator_duration_ms));
                     shell.request_redraw();
                 }
             }
@@ -246,7 +260,9 @@ where
 
         let state = tree.state.downcast_ref::<CanvasState>();
 
-        if state.zoom_visible_until.is_some_and(|t| Instant::now() < t) {
+        if self.show_zoom_indicator
+            && state.zoom_visible_until.is_some_and(|t| Instant::now() < t)
+        {
             self.draw_zoom_indicator(renderer, bounds);
         }
     }

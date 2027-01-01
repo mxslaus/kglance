@@ -21,7 +21,25 @@ pub fn view_image<'a>(state: &'a ImageState, font_family: Option<&str>) -> Eleme
         return render_placeholder();
     }
 
-    let canvas = render_image(state);
+    view_image_with_options(state, font_family, true, 1500)
+}
+
+pub fn view_image_with_options<'a>(
+    state: &'a ImageState,
+    font_family: Option<&str>,
+    show_zoom_indicator: bool,
+    duration_ms: u64,
+) -> Element<'a, Message> {
+    if !is_loaded(state) {
+        return render_placeholder();
+    }
+
+    let canvas = render_image_canvas_with_options(
+        state,
+        show_zoom_indicator,
+        duration_ms,
+    );
+
     overlay_info_card(canvas, state, font_family)
 }
 
@@ -167,7 +185,16 @@ pub fn render_lightbox_image<'a>(
 }
 
 fn render_image_canvas<'a>(state: &'a ImageState) -> Element<'a, Message> {
+    render_image_canvas_with_options(state, true, 1500)
+}
+
+fn render_image_canvas_with_options<'a>(
+    state: &'a ImageState,
+    show_zoom_indicator: bool,
+    duration_ms: u64,
+) -> Element<'a, Message> {
     ImageCanvas::new(state, &state.camera)
+        .zoom_indicator(show_zoom_indicator, duration_ms)
         .width(Length::Fill)
         .height(Length::Fill)
         .on_zoom(|factor, cursor| kglance_messages::ImageMsg::Zoom { factor, cursor }.into())

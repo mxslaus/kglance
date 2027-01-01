@@ -139,7 +139,8 @@ impl super::KglanceApp {
         }
 
         // Quick Look style image navigation.
-        if matches!(self.content(), Some(PreviewData::Image { .. }))
+        if self.state.config.ui.quicklook.arrow_navigation
+            && matches!(self.content(), Some(PreviewData::Image { .. }))
             && matches!(&self.state.view_mode, crate::core::ViewMode::Detail)
             && !self.is_search_active()
             && let Some(chord) = chord

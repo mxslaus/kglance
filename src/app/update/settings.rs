@@ -380,6 +380,27 @@ pub fn handle_settings_message(app: &mut KglanceApp, msg: SettingsMsg) -> Task<M
             app.commit_config_change("quicklook show_megapixels changed");
             Task::none()
         }
+        SettingsMsg::QuickLookNavigationBarChanged(enabled) => {
+            app.state.config.ui.quicklook.show_navigation_bar = enabled;
+            app.commit_config_change("quicklook show_navigation_bar changed");
+            Task::none()
+        }
+        SettingsMsg::QuickLookArrowNavigationChanged(enabled) => {
+            app.state.config.ui.quicklook.arrow_navigation = enabled;
+            app.commit_config_change("quicklook arrow_navigation changed");
+            Task::none()
+        }
+        SettingsMsg::QuickLookZoomIndicatorChanged(enabled) => {
+            app.state.config.ui.quicklook.show_zoom_indicator = enabled;
+            app.commit_config_change("quicklook show_zoom_indicator changed");
+            Task::none()
+        }
+        SettingsMsg::QuickLookZoomDurationChanged(ms) => {
+            app.state.config.ui.quicklook.zoom_indicator_duration_ms =
+                ms.clamp(500, 3000);
+            app.commit_config_change("quicklook zoom duration changed");
+            Task::none()
+        }
         SettingsMsg::QuickLookInfoButtonChanged(enabled) => {
             app.state.config.ui.quicklook.show_info_button = enabled;
             app.commit_config_change("quicklook show_info_button changed");

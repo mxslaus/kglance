@@ -222,7 +222,87 @@ pub fn window_tab<'a>(theme: &Theme, config: &UiConfig, main_font: Font) -> Elem
     .padding(spacing::M)
     .style(default_card);
 
-    column![launch_card, constraints_card, quicklook_card]
+
+    let duration_button = |label: &'static str, ms: u64| {
+        let active = config.quicklook.zoom_indicator_duration_ms == ms;
+
+        button(text(label).size(typography::CAPTION).font(main_font))
+            .on_press(Message::Settings(
+                SettingsMsg::QuickLookZoomDurationChanged(ms)
+            ))
+            .style(move |t, status| default_row_button(t, status, active))
+            .padding([spacing::XS, spacing::S])
+    };
+
+    let duration_row = build_setting_row(
+        "Zoom indicator duration",
+        "Time before the indicator disappears",
+        row![
+            duration_button("0.5 s", 500),
+            duration_button("1 s", 1000),
+            duration_button("1.5 s", 1500),
+            duration_button("2 s", 2000),
+            duration_button("3 s", 3000),
+        ].spacing(spacing::XS),
+        main_font,
+        base_colors.text,
+        base_colors.text_dim,
+    );
+
+    let quicklook_behavior_card = container(
+        column![
+            text("Quick Look — Behavior")
+                .size(typography::CAPTION)
+                .font(main_font)
+                .style(move |_| iced::widget::text::Style {
+                    color: Some(base_colors.text_dim)
+                }),
+            toggler_row(
+                "File navigation bar",
+                "Show file counter and navigation buttons",
+                config.quicklook.show_navigation_bar,
+                |enabled| Message::Settings(
+                    SettingsMsg::QuickLookNavigationBarChanged(enabled)
+                ),
+                main_font,
+                base_colors.text,
+                base_colors.text_dim,
+            ),
+            toggler_row(
+                "Arrow key navigation",
+                "Navigate images using Left and Right keys",
+                config.quicklook.arrow_navigation,
+                |enabled| Message::Settings(
+                    SettingsMsg::QuickLookArrowNavigationChanged(enabled)
+                ),
+                main_font,
+                base_colors.text,
+                base_colors.text_dim,
+            ),
+            toggler_row(
+                "Zoom indicator",
+                "Display current image zoom percentage",
+                config.quicklook.show_zoom_indicator,
+                |enabled| Message::Settings(
+                    SettingsMsg::QuickLookZoomIndicatorChanged(enabled)
+                ),
+                main_font,
+                base_colors.text,
+                base_colors.text_dim,
+            ),
+            duration_row,
+        ]
+        .spacing(spacing::M),
+    )
+    .padding(spacing::M)
+    .style(default_card);
+
+    column![
+        launch_card,
+        constraints_card,
+        quicklook_card,
+        quicklook_behavior_card
+    ]
         .spacing(spacing::M)
         .into()
 }

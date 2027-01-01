@@ -72,7 +72,11 @@ fn window_layout<'a>(
         column![
             title_bar(state, title_bar_mode, is_image),
             body,
-            footer::quicklook_navigation(state)
+            if state.config.ui.quicklook.show_navigation_bar {
+                footer::quicklook_navigation(state)
+            } else {
+                Space::new().height(0).into()
+            }
         ]
             .width(Length::Fill)
             .height(Length::Fill)
