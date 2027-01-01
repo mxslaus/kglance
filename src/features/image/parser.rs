@@ -75,7 +75,7 @@ pub fn format_image_info(
     format_str: Option<&str>,
     width: u32,
     height: u32,
-    byte_len: usize,
+    bytes: &[u8],
     exif: Option<&ImageMetadata>,
 ) -> String {
     let mut lines = Vec::new();
@@ -84,11 +84,35 @@ pub fn format_image_info(
     }
     if width > 0 && height > 0 {
         lines.push(format!("Dimensions: {width} × {height}"));
+
+        // Calculate the reduced aspect ratio.
+        let (mut a, mut b) = (width, height);
+        while b != 0 {
+            let remainder = a % b;
+            a = b;
+            b = remainder;
+        }
+
+        let ratio_w = width / a;
+        let ratio_h = height / a;
+
+        let ratio = if ratio_w <= 100 && ratio_h <= 100 {
+            format!("{ratio_w}:{ratio_h}")
+        } else {
+            format!("{:.2}:1", width as f64 / height as f64)
+        };
+
+        lines.push(format!("Aspect ratio: {ratio}"));
+
+        let megapixels = width as f64 * height as f64 / 1_000_000.0;
+        lines.push(format!("Megapixels: {megapixels:.2} MP"));
     }
     lines.push(format!(
         "Size: {}",
-        crate::core::utils::human_size(byte_len as u64)
+        crate::core::utils::human_size(bytes.len() as u64)
     ));
+
+    append_color_metadata(bytes, &mut lines);
 
     if let Some(exif_data) = exif {
         if let Some(ref title) = exif_data.title {
@@ -136,6 +160,96 @@ pub fn format_image_info(
     }
 
     lines.join("\n")
+}
+
+
+/// Read color metadata without decoding the full pixel buffer.
+fn append_color_metadata(bytes: &[u8], lines: &mut Vec<String>) {
+    use image::{ColorType, ImageDecoder};
+
+    let Ok(reader) = image::ImageReader::new(
+        std::io::Cursor::new(bytes)
+    ).with_guessed_format() else {
+        return;
+    };
+
+    let Ok(mut decoder) = reader.into_decoder() else {
+        return;
+    };
+
+    let color = decoder.color_type();
+
+    let (mut mode, mut depth) = match color {
+        ColorType::L8 => ("Grayscale", 8),
+        ColorType::La8 => ("Grayscale + Alpha", 8),
+        ColorType::Rgb8 => ("RGB", 8),
+        ColorType::Rgba8 => ("RGBA", 8),
+        ColorType::L16 => ("Grayscale", 16),
+        ColorType::La16 => ("Grayscale + Alpha", 16),
+        ColorType::Rgb16 => ("RGB", 16),
+        ColorType::Rgba16 => ("RGBA", 16),
+        ColorType::Rgb32F => ("RGB (float)", 32),
+        ColorType::Rgba32F => ("RGBA (float)", 32),
+        _ => ("Unknown", 0),
+    };
+
+    let mut bits_per_pixel = color.bits_per_pixel();
+
+    // PNG IHDR preserves the original sample depth and color mode.
+    if bytes.len() >= 33
+        && bytes.starts_with(b"\\x89PNG\\r\\n\\x1a\\n")
+        && &bytes[12..16] == b"IHDR"
+    {
+        let png_depth = bytes[24] as u16;
+        let png_color = bytes[25];
+
+        let png_mode = match png_color {
+            0 => Some(("Grayscale", 1)),
+            2 => Some(("RGB", 3)),
+            3 => Some(("Indexed", 1)),
+            4 => Some(("Grayscale + Alpha", 2)),
+            6 => Some(("RGBA", 4)),
+            _ => None,
+        };
+
+        if let Some((name, channels)) = png_mode {
+            mode = name;
+            depth = png_depth;
+            bits_per_pixel = png_depth * channels;
+        }
+    }
+
+    lines.push(format!("Color mode: {mode}"));
+
+    if depth > 0 {
+        if mode == "Indexed" {
+            lines.push(format!("Color depth: {depth} bits/index"));
+        } else {
+            lines.push(format!("Color depth: {depth} bits/channel"));
+        }
+    }
+
+    lines.push(format!("Bits per pixel: {bits_per_pixel}"));
+
+    lines.push(format!(
+        "Alpha channel (decoded): {}",
+        if color.has_alpha() { "Yes" } else { "No" }
+    ));
+
+    match decoder.icc_profile() {
+        Ok(Some(profile)) if !profile.is_empty() => {
+            lines.push(format!(
+                "Color profile: Embedded ICC ({})",
+                crate::core::utils::human_size(profile.len() as u64)
+            ));
+        }
+        Ok(_) => {
+            lines.push("Color profile: No ICC reported".to_string());
+        }
+        Err(_) => {
+            lines.push("Color profile: Unknown".to_string());
+        }
+    }
 }
 
 pub(crate) fn extract_exif_from_bytes(bytes: &[u8]) -> Option<Box<ImageMetadata>> {

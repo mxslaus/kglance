@@ -130,7 +130,7 @@ pub fn build_lightbox_image_state(bytes: &[u8]) -> ImageState {
         format_label,
         width,
         height,
-        bytes.len(),
+        bytes,
         exif.as_deref(),
     );
     let exif_parsed_lines = parse_exif_lines(&exif_content);

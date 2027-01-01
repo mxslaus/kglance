@@ -313,7 +313,7 @@ impl crate::core::preview::FilePreviewer for ParserRegistry {
                     Some(format_str),
                     width,
                     height,
-                    data.len(),
+                    &data,
                     exif.as_deref(),
                 ));
                 crate::core::preview::PreviewData::Image {
