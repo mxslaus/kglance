@@ -3,6 +3,7 @@
 Удобный быстрый предпросмотр файлов для KDE Plasma.
 
 [English](README.md) ·
+[Українська](README.uk.md) ·
 [Релизы](https://github.com/mxslaus/kglance/releases) ·
 [Оригинальный проект](https://github.com/Mintori09/kglance)
 

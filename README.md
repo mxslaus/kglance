@@ -8,6 +8,7 @@ A more intuitive file preview experience for KDE Plasma.
 ![Language](https://img.shields.io/badge/language-Rust-orange)
 
 [Русский](README.ru.md) ·
+[Українська](README.uk.md) ·
 [Releases](https://github.com/mxslaus/kglance/releases) ·
 [Upstream project](https://github.com/Mintori09/kglance) ·
 [Original README](UPSTREAM_README.md)

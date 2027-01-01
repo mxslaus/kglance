@@ -17,7 +17,7 @@ Based on upstream Kglance v0.5.6.
 - Configurable Quick Look behavior settings.
 - Optional KWin auto-close integration.
 - Local Arch Linux PKGBUILD.
-- English and Russian documentation.
+- English, Russian and Ukrainian documentation.
 
 ### Preserved
 
